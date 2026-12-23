@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F2EB">
+  <meta name="description" content="扑克牌四数加减乘（无括号）凑数根9手机竖屏速算训练器，含真实52张牌发牌、毫秒计时、理论最优解校验、口诀解析与本地错题本。">
+  <title>数根9速算 · 扑克四数无括号练手</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='2' y='2' width='24' height='24' rx='6' fill='%231B5E4B'/%3E%3Ctext x='14' y='19.5' text-anchor='middle' fill='%23FAF7F0' font-family='monospace' font-weight='800' font-size='14'%3E9%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="view view-home active" aria-label="主页面">
+      <header class="home-header">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="6" fill="#1B5E4B"/>
+            <text x="14" y="19.5" text-anchor="middle" fill="#FAF7F0" font-family="JetBrains Mono, monospace" font-weight="800" font-size="14">9</text>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>数根9速算</h1>
+          <p>扑克四数 · 无括号 · 理论最优特训</p>
+        </div>
+      </header>
+
+      <div class="stats-strip" role="region" aria-label="个人统计">
+        <div class="stat-item">
+          <span class="stat-value" id="stat-total">0</span>
+          <span class="stat-label">已练题数</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-opt-rate">--</span>
+          <span class="stat-label">最优率</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-avg-time">--</span>
+          <span class="stat-label">平均用时</span>
+        </div>
+      </div>
+
+      <main class="home-main">
+        <button id="btn-start-standard" class="hero-cta" type="button">
+          <div class="hero-cta-text">
+            <span class="hero-cta-title">开始标准实战</span>
+            <span class="hero-cta-sub">真实 52 张牌随机发牌 · A=1 · J/Q/K=10</span>
+          </div>
+          <span class="hero-cta-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <div class="blitz-row">
+          <button id="btn-start-blitz-15" class="secondary-cta" type="button">
+            <span class="secondary-cta-title">15秒抢答</span>
+            <span class="secondary-cta-sub">高压倒计时</span>
+          </button>
+          <button id="btn-start-blitz-30" class="secondary-cta" type="button">
+            <span class="secondary-cta-title">30秒竞速</span>
+            <span class="secondary-cta-sub">模拟团建限时</span>
+          </button>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-title">专项突破</h2>
+          <div class="drill-grid">
+            <button class="drill-btn" type="button" data-drill="double10">
+              <span class="drill-name">双10 &amp; (10,A)</span>
+              <span class="drill-meta">抵消4口诀 · 41%</span>
+            </button>
+            <button class="drill-btn" type="button" data-drill="single10">
+              <span class="drill-name">单10 抽10</span>
+              <span class="drill-meta">零乘法+三六雷</span>
+            </button>
+            <button class="drill-btn" type="button" data-drill="no10">
+              <span class="drill-name">无10 小牌</span>
+              <span class="drill-meta">对子 / 单9 / 纯小</span>
+            </button>
+            <button class="drill-btn" type="button" data-drill="dead9">
+              <span class="drill-name">无9死牌止损</span>
+              <span class="drill-meta">练2秒锁8/7分</span>
+            </button>
+            <button class="drill-btn drill-btn-wide" type="button" data-drill="traps">
+              <span class="drill-name">高危陷阱 &amp; 尾乘救命</span>
+              <span class="drill-meta">归零坑(=0)与 9 个 c+d−a×b 特例</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button id="btn-open-mistakes" class="utility-btn" type="button">
+            <span class="utility-btn-label">错题本</span>
+            <span class="badge-count" id="home-mistake-badge">0</span>
+          </button>
+          <button id="btn-open-guide" class="utility-btn" type="button">
+            <span class="utility-btn-label">口诀速查卡</span>
+            <span class="utility-btn-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div class="prefs-panel" aria-label="练习偏好设置">
+          <div class="pref-row">
+            <span class="pref-label">牌面</span>
+            <div class="segmented" role="group" aria-label="牌面显示">
+              <button type="button" class="seg-btn" data-pref="cardStyle" data-val="poker">真扑克牌</button>
+              <button type="button" class="seg-btn" data-pref="cardStyle" data-val="number">纯数字</button>
+            </div>
+          </div>
+          <div class="pref-row">
+            <span class="pref-label">拼式</span>
+            <div class="segmented" role="group" aria-label="默认拼式">
+              <button type="button" class="seg-btn" data-pref="inputMode" data-val="left">左乘极速</button>
+              <button type="button" class="seg-btn" data-pref="inputMode" data-val="free">自由排符号</button>
+            </div>
+          </div>
+          <div class="pref-row">
+            <span class="pref-label">计时</span>
+            <div class="segmented" role="group" aria-label="实战倒计时">
+              <button type="button" class="seg-btn" data-pref="timeLimit" data-val="0">不限时</button>
+              <button type="button" class="seg-btn" data-pref="timeLimit" data-val="15">15秒</button>
+              <button type="button" class="seg-btn" data-pref="timeLimit" data-val="30">30秒</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW: PRACTICE ==================== -->
+    <section id="view-practice" class="view view-practice" aria-label="练习页面">
+      <header class="topbar">
+        <button id="btn-practice-back" class="icon-btn" type="button" aria-label="返回主页面">← 主页</button>
+        <div class="topbar-center">
+          <span class="mode-tag" id="practice-mode-label">标准实战</span>
+          <span class="round-counter" id="practice-round-label">第 1 题</span>
+        </div>
+        <div class="timer-pill" id="timer-display" aria-live="off">0.0s</div>
+      </header>
+
+      <div class="countdown-track" id="countdown-track" hidden>
+        <div class="countdown-fill" id="countdown-fill"></div>
+      </div>
+
+      <main class="practice-main">
+        <!-- Formula Mode Switcher -->
+        <div class="expr-mode-bar" role="tablist" aria-label="算式结构">
+          <button type="button" class="expr-mode-tab" data-expr-mode="left" id="tab-expr-left">左乘 a×b+c−d</button>
+          <button type="button" class="expr-mode-tab" data-expr-mode="tail" id="tab-expr-tail">尾乘 c+d−a×b</button>
+          <button type="button" class="expr-mode-tab" data-expr-mode="free" id="tab-expr-free">自由排符号</button>
+        </div>
+
+        <!-- Expression Rail -->
+        <div class="expr-board" id="expr-board" aria-label="算式拼装区">
+          <div class="slot-row" id="slot-row"></div>
+          <p class="expr-hint" id="expr-hint">按顺序点击下方 4 张牌填入（乘法在左，防计算器误判）</p>
+        </div>
+
+        <!-- Free-mode Operator Palette -->
+        <div class="op-palette" id="op-palette" hidden>
+          <button type="button" class="op-btn" data-op="×">×</button>
+          <button type="button" class="op-btn" data-op="+">+</button>
+          <button type="button" class="op-btn" data-op="-">−</button>
+        </div>
+
+        <!-- 4 Dealt Cards -->
+        <div class="cards-area" aria-label="手牌区">
+          <div class="cards-grid" id="cards-grid"></div>
+        </div>
+
+        <!-- Action Controls (Hidden when feedback shows) -->
+        <div class="action-bar" id="action-bar">
+          <button id="btn-clear" class="btn-subtle" type="button">清空</button>
+          <button id="btn-giveup" class="btn-subtle btn-subtle-warn" type="button">看答案</button>
+          <button id="btn-submit" class="btn-primary" type="button" disabled>确认交卷</button>
+        </div>
+
+        <!-- Feedback Panel (Shown after submit/timeout/give-up) -->
+        <div class="feedback-panel" id="feedback-panel" hidden>
+          <div class="feedback-banner" id="feedback-banner">
+            <div class="feedback-banner-top">
+              <span class="feedback-title" id="feedback-title">理论最优解</span>
+              <span class="feedback-time" id="feedback-time">2.1s</span>
+            </div>
+            <p class="feedback-user-line" id="feedback-user-line"></p>
+          </div>
+
+          <div class="solution-box" id="solution-box">
+            <div class="solution-header">
+              <span class="solution-label" id="solution-label">触发口诀</span>
+              <span class="solution-badge" id="solution-badge">0乘法秒9</span>
+            </div>
+            <div class="solution-expr-block" id="solution-expr-block">
+              <span class="solution-expr" id="solution-expr">10×3+5−8 = 27</span>
+              <span class="solution-chain" id="solution-chain">27 → 2+7=9</span>
+            </div>
+            <h3 class="rule-title" id="rule-title"></h3>
+            <p class="rule-summary" id="rule-summary"></p>
+            <p class="rule-tip" id="rule-tip"></p>
+          </div>
+
+          <div class="feedback-footer">
+            <span class="mistake-saved-note" id="mistake-saved-note" hidden>已收入错题本</span>
+            <button id="btn-next" class="btn-primary btn-next" type="button">下一题 →</button>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW: MISTAKES ==================== -->
+    <section id="view-mistakes" class="view view-mistakes" aria-label="错题本">
+      <header class="topbar">
+        <button id="btn-mistakes-back" class="icon-btn" type="button">← 主页</button>
+        <div class="topbar-center">
+          <span class="page-heading">错题本</span>
+        </div>
+        <button id="btn-clear-mistakes" class="icon-btn icon-btn-danger" type="button">清空</button>
+      </header>
+
+      <div class="mistakes-controls">
+        <div class="filter-tabs" role="tablist" aria-label="错题筛选">
+          <button type="button" class="filter-tab active" data-filter="unmastered" id="filter-unmastered">未掌握 (0)</button>
+          <button type="button" class="filter-tab" data-filter="all" id="filter-all">全部 (0)</button>
+          <button type="button" class="filter-tab" data-filter="mastered" id="filter-mastered">已掌握 (0)</button>
+        </div>
+        <button id="btn-retry-mistakes" class="btn-primary btn-retry-all" type="button" disabled>开始错题重练</button>
+      </div>
+
+      <main class="mistakes-list" id="mistakes-list"></main>
+    </section>
+
+    <!-- ==================== VIEW: GUIDE ==================== -->
+    <section id="view-guide" class="view view-guide" aria-label="口诀速查卡">
+      <header class="topbar">
+        <button id="btn-guide-back" class="icon-btn" type="button">← 主页</button>
+        <div class="topbar-center">
+          <span class="page-heading">口诀速查卡</span>
+        </div>
+        <span class="topbar-spacer"></span>
+      </header>
+
+      <main class="guide-main">
+        <article class="guide-card">
+          <h2>核心目标</h2>
+          <p>结果必须是<strong>正整数（&gt; 0）</strong>，只要是 <strong>9 的倍数</strong>（9、18、27…90、99、108），各位相加一定得最高分 <strong>9</strong>。因为不能加括号，有 <strong>51.6%</strong> 的牌根本凑不出 9——<strong>有 9 秒抢，死牌 2–5 秒交 8/7 分赢速度！</strong></p>
+        </article>
+
+        <article class="guide-card">
+          <h2>第 1 招：双 10 或 (10, A) 统一抵消</h2>
+          <p class="guide-sub">占全牌 40.8%，划掉一对后只看剩下两张：</p>
+          <ul class="guide-list">
+            <li><strong>含 9</strong> → <code>9×另一张 + 10 − 10</code>（或 <code>−1</code>），0秒得 9</li>
+            <li><strong>双 3/6</strong> → <code>x×y + 10 − 10</code>（或 <code>−1</code>），0秒得 9</li>
+            <li><strong>凑 10</strong>（2+8 / 3+7 / 4+6 / 5+5）→ <code>10×x + y − 10</code>（或 <code>−1</code>）</li>
+            <li><strong>连号</strong>（相差 1）→ 双10写 <code>10×10+小−大=99→9</code>；10和A写 <code>10×1+小−大=9</code></li>
+            <li><strong>全不是？100% 没 9！</strong> 双10直接用 <code>10×10±两数差</code> 或 <code>10×小+大−10</code> 秒锁最高分。</li>
+          </ul>
+        </article>
+
+        <article class="guide-card">
+          <h2>3 张 10 + X 一秒表（出现率 7.45%）</h2>
+          <table class="lookup-table">
+            <thead>
+              <tr><th>第 4 张 X</th><th>最高分</th><th>直接抄这个左乘式</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>2 / 9</strong></td><td class="score-9">9</td><td><code>10×10+10−2=108</code> · <code>10×10+9−10=99</code></td></tr>
+              <tr><td><strong>3 / 8</strong></td><td>8</td><td><code>10×10+10−3=107</code> · <code>10×10+8−10=98</code></td></tr>
+              <tr><td><strong>4 / 7</strong></td><td>7</td><td><code>10×10+10−4=106</code> · <code>10×10+7−10=97</code></td></tr>
+              <tr><td><strong>5 / 6</strong></td><td>6</td><td><code>10×10+10−5=105</code> · <code>10×10+6−10=96</code></td></tr>
+              <tr><td><strong>1 / 10</strong></td><td>1</td><td><code>10×10+10−1=109</code> · <code>10×10+10−10=100</code></td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="guide-card">
+          <h2>第 2 招：只有 1 张 10（抽 10 降维）</h2>
+          <ul class="guide-list">
+            <li><strong>配 9</strong>：剩两张满足<strong>对子</strong>、<strong>和为 9</strong>，或五神积（<code>2×4, 2×5, 4×7, 5×7, 8×8</code>）即秒 9；否则 100% 死牌。</li>
+            <li><strong>无 9 无 A</strong>：先看剩三张能否 <code>a+b−c = 0 或 9</code>，命中写 <code>10×a+b−c</code>（恒正零雷区！）；不行再拿剩三张两两相乘配 <code>+10−c</code> / <code>+c−10</code>。</li>
+          </ul>
+        </article>
+
+        <article class="guide-card">
+          <h2>第 3 招：0 张 10（5 局才遇 1 次）</h2>
+          <ul class="guide-list">
+            <li><strong>有对子 + 9 或双 3/6</strong>：对子放后面一加一减抵消，直接出 9。</li>
+            <li><strong>无对子的单 9</strong>：放乘号永远出不了 9，必须放 <code>+9</code>（<code>a×b+9−d</code>）。</li>
+            <li><strong>模 3 绝杀</strong>：全在 <code>{1,4,7,10}</code> 里连 3/6/9 都不可能，直接止损交高分。</li>
+            <li><strong>纯 2..8</strong>：先算大数相乘（跳过 <code>3×6</code>），5 秒不出果断止损。</li>
+          </ul>
+        </article>
+
+        <article class="guide-card guide-card-warn">
+          <h2>4 大防翻车铁律 &amp; 5 个必背尾乘</h2>
+          <ul class="guide-list">
+            <li><strong>乘法放最左</strong>：永远写 <code>a×b+c−d</code>，防止主持人按顺序敲手机计算器算错（<code>c+a×b−d</code> 误判率 61.6%！）。</li>
+            <li><strong>警惕 =0 假 9 坑</strong>：如 <code>1×3+5−8=0</code>、<code>2×3+4−10=0</code> 都是 0 分，A(1) 默认放加减位。</li>
+            <li><strong>99 必须写两步</strong>：<code>99 → 9+9=18 → 1+8=9</code>。</li>
+            <li><strong>5 个必背尾乘救命牌</strong>（提交时口播“先算乘法”）：
+              <div class="rescue-chips">
+                <span><code>2,2,3,10</code>: <code>10+3−2×2=9</code></span>
+                <span><code>2,3,4,10</code>: <code>10+4−2×3=8</code></span>
+                <span><code>2,2,10,10</code>: <code>10+10−2×2=16→7</code></span>
+                <span><code>2,6,10,10</code>: <code>10+10−2×6=8</code></span>
+                <span><code>1,2,2,10</code>: <code>10+1−2×2=7</code></span>
+              </div>
+            </li>
+          </ul>
+        </article>
+      </main>
+    </section>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
